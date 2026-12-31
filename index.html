@@ -92,24 +92,32 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 /* 1時間の高さを固定 */
 .hour-row {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
+  grid-template-columns: 82px 38px minmax(0, 1fr);
   height: 42px;
   min-height: 42px;
   align-items: stretch;
   border-bottom: none;
 }
+
+/* 日付 */
+.day-date {
+  color: #626879;
+  font-size: 11px;
+  font-weight: 700;
+  padding-top: 4px;
+  white-space: nowrap;
+}
+
+/* 時刻 */
 .hour-label {
   color: var(--muted);
   font-size: 10px;
   font-weight: 500;
   padding-top: 4px;
   font-variant-numeric: tabular-nums;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
 }
 
-/* 罫線は時刻表示の右側から */
+/* 罫線 */
 .hour-content {
   position: relative;
   min-width: 0;
@@ -124,7 +132,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 /* 現在時刻のライン */
 .current-time-line {
   position: absolute;
-  left: 42px;
+  left: 120px;
   right: 0;
   height: 2px;
   background: #E65C64;
@@ -470,8 +478,8 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 360px) {
   .main { grid-template-columns: 1.1fr .9fr; gap: 6px; }
-  .hour-row { grid-template-columns: 38px minmax(0, 1fr); }
-  .current-time-line { left: 38px; }
+ .hour-row { grid-template-columns: 82px 38px minmax(0, 1fr); }
+.current-time-line { left: 120px; }
   .med-button {
     min-height: 76px;
     padding: 11px 9px;
@@ -805,17 +813,19 @@ function renderTimeline(centerOnCurrentTime = false) {
     const section = document.createElement("div");
     section.className = "day-section";
 
-    const heading = document.createElement("div");
-    heading.className = "day-heading";
-  heading.textContent =
-  `${date.getMonth() + 1}月${date.getDate()}日（${["日","月","火","水","木","金","土"][date.getDay()]}）`;
-    section.appendChild(heading);
-
-    for (let hour = 0; hour < 24; hour++) {
+       for (let hour = 0; hour < 24; hour++) {
       const row = document.createElement("div");
       row.className = "hour-row";
       row.dataset.date = dateKey;
       row.dataset.hour = hour;
+
+      const dateLabel = document.createElement("div");
+      dateLabel.className = "day-date";
+
+      if (hour === 0) {
+        dateLabel.textContent =
+          `${date.getMonth() + 1}月${date.getDate()}日（${["日","月","火","水","木","金","土"][date.getDay()]}）`;
+      }
 
       const label = document.createElement("div");
       label.className = "hour-label";
@@ -825,9 +835,12 @@ function renderTimeline(centerOnCurrentTime = false) {
 
       const content = document.createElement("div");
       content.className = "hour-content";
+
+      row.appendChild(dateLabel);
       row.appendChild(label);
       row.appendChild(content);
       section.appendChild(row);
+    }
     }
 
     timeline.appendChild(section);
