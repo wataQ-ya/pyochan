@@ -52,7 +52,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1.2fr .8fr;
+  grid-template-columns: 1.1fr .9fr;
   gap: 9px;
   padding-bottom: 3px;
 }
@@ -70,13 +70,23 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 }
 .timeline::-webkit-scrollbar { display: none; }
 .day-section { display: block; }
+  
 .day-heading {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   padding: 11px 0 8px;
   color: #626879;
   font-size: 13px;
   font-weight: 750;
   letter-spacing: .2px;
-  border-bottom: 1px solid #E5E7EF;
+}
+
+.day-heading::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #E5E7EF;
 }
 
 /* 1時間の高さを固定 */
@@ -797,8 +807,8 @@ function renderTimeline(centerOnCurrentTime = false) {
 
     const heading = document.createElement("div");
     heading.className = "day-heading";
-    heading.textContent =
-      `${date.getMonth() + 1}月${date.getDate()}日（${["日","月","火","水","木","金","土"][date.getDay()]}）`;
+  heading.textContent =
+  `${date.getMonth() + 1}月${date.getDate()}日（${["日","月","火","水","木","金","土"][date.getDay()]}）`;
     section.appendChild(heading);
 
     for (let hour = 0; hour < 24; hour++) {
