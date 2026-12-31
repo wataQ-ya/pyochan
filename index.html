@@ -1,0 +1,220 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>ピョーちゃんのお薬記録</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 20px 14px calc(24px + env(safe-area-inset-bottom));
+  background: #fff;
+  color: #30343B;
+  font-family: -apple-system, BlinkMacSystemFont, "Noto Sans JP", sans-serif;
+}
+.app { max-width: 480px; margin: auto; }
+.date-area { margin: 20px 0 14px; }
+.date-area label { display:block; margin-bottom:8px; font-weight:600; }
+input[type="date"] {
+  width:100%; padding:12px; border:1px solid #E4E6EB;
+  border-radius:10px; background:#fff; font-size:16px;
+}
+.progress {
+  background:#F7F8FA; border-radius:14px; padding:14px;
+  margin-bottom:16px;
+}
+.progress-top { display:flex; justify-content:space-between; align-items:center; }
+.progress-number { font-size:24px; color:#526B9C; font-weight:700; }
+.progress-bar { display:flex; gap:5px; margin-top:10px; }
+.progress-part { height:7px; flex:1; border-radius:8px; background:#E5E7EB; }
+.progress-part.done { background:#829BCB; }
+.section {
+  padding:15px; border-radius:16px; margin:14px 0;
+}
+.morning { background:#F0F5FC; }
+.evening { background:#F4F1FA; }
+.section-title {
+  font-size:18px; font-weight:700; margin-bottom:13px;
+}
+.medicine {
+  background:#fff; border-radius:12px; padding:14px;
+  margin-top:10px;
+}
+.medicine-top {
+  display:flex; justify-content:space-between; align-items:center;
+  font-weight:600; margin-bottom:12px;
+}
+.time { font-size:13px; color:#526B9C; }
+.status-empty { font-size:12px; color:#9298A2; }
+.record-button {
+  width:100%; border:0; border-radius:10px;
+  padding:13px; font-size:15px; font-weight:600;
+  cursor:pointer;
+}
+.lapros { background:#A5B9E8; color:#263B62; }
+.charcoal { background:#E9A8BD; color:#633548; }
+.cancel-row { text-align:right; margin-top:10px; }
+.cancel {
+  border:0; background:none; color:#858B95;
+  font-size:12px; padding:3px; cursor:pointer;
+}
+.note { color:#858B95; font-size:12px; line-height:1.6; margin-top:16px; }
+</style>
+</head>
+<body>
+<main class="app">
+
+  <div class="date-area">
+    <label for="recordDate">日付</label>
+    <input type="date" id="recordDate">
+  </div>
+
+  <div class="progress">
+    <div class="progress-top">
+      <strong>今日の記録状況</strong>
+      <span class="progress-number" id="progressNumber">0/4</span>
+    </div>
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <section class="section morning">
+    <div class="section-title">☀️ 朝</div>
+    <div id="morningRecords"></div>
+  </section>
+
+  <section class="section evening">
+    <div class="section-title">🌙 夜</div>
+    <div id="eveningRecords"></div>
+  </section>
+
+  <p class="note">
+    記録ボタンを押すと、その時点の時刻が入ります。
+    もう一度押すと時刻を更新します。
+  </p>
+
+</main>
+
+<script>
+const STORAGE_KEY = "piyoMedicineRecords_v1";
+
+const medicines = [
+  { id:"am_l", name:"ラプロス", period:"morning", type:"lapros" },
+  { id:"am_c", name:"活性炭", period:"morning", type:"charcoal" },
+  { id:"pm_l", name:"ラプロス", period:"evening", type:"lapros" },
+  { id:"pm_c", name:"活性炭", period:"evening", type:"charcoal" }
+];
+
+let records = {};
+
+try {
+  records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+} catch (e) {
+  records = {};
+}
+
+const dateInput = document.getElementById("recordDate");
+
+function localDateString(date = new Date()) {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+dateInput.value = localDateString();
+
+function saveRecords() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+}
+
+function currentTime() {
+  const now = new Date();
+  return String(now.getHours()).padStart(2, "0") + ":" +
+         String(now.getMinutes()).padStart(2, "0");
+}
+
+function recordKey(date, id) {
+  return date + "_" + id;
+}
+
+function renderMedicine(item, date) {
+  const key = recordKey(date, item.id);
+  const time = records[key];
+  const buttonText = time ? "時刻を更新" : "記録する";
+
+  return `
+    <div class="medicine">
+      <div class="medicine-top">
+        <span>${item.name}</span>
+        <span class="${time ? "time" : "status-empty"}">
+          ${time || "未記録"}
+        </span>
+      </div>
+      <button class="record-button ${item.type}"
+        data-action="record" data-id="${item.id}">
+        ${buttonText}
+      </button>
+      ${time ? `
+        <div class="cancel-row">
+          <button class="cancel" data-action="cancel"
+            data-id="${item.id}">記録を取り消す</button>
+        </div>
+      ` : ""}
+    </div>
+  `;
+}
+
+function render() {
+  const date = dateInput.value;
+
+  const morning = medicines.filter(x => x.period === "morning");
+  const evening = medicines.filter(x => x.period === "evening");
+
+  document.getElementById("morningRecords").innerHTML =
+    morning.map(x => renderMedicine(x, date)).join("");
+
+  document.getElementById("eveningRecords").innerHTML =
+    evening.map(x => renderMedicine(x, date)).join("");
+
+  const count = medicines.filter(x =>
+    records[recordKey(date, x.id)]
+  ).length;
+
+  document.getElementById("progressNumber").textContent =
+    count + "/4";
+
+  document.getElementById("progressBar").innerHTML =
+    medicines.map(x => {
+      const done = records[recordKey(date, x.id)];
+      return `<div class="progress-part ${done ? "done" : ""}"></div>`;
+    }).join("");
+}
+
+document.addEventListener("click", event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+
+  const id = button.dataset.id;
+  const key = recordKey(dateInput.value, id);
+
+  if (button.dataset.action === "record") {
+    records[key] = currentTime();
+  }
+
+  if (button.dataset.action === "cancel") {
+    delete records[key];
+  }
+
+  saveRecords();
+  render();
+});
+
+dateInput.addEventListener("change", render);
+
+render();
+</script>
+</body>
+</html>
