@@ -92,32 +92,17 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 /* 1時間の高さを固定 */
 .hour-row {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  height: 42px;
-  min-height: 42px;
-  align-items: stretch;
-  border-bottom: none;
+  grid-template-columns: 82px 38px minmax(0, 1fr);
 }
 .hour-label {
-  color: var(--muted);
-  font-size: 10px;
-  font-weight: 500;
-  padding-top: 4px;
-  font-variant-numeric: tabular-nums;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  grid-column: 2;
+  text-align: right;
 }
 
 /* 罫線は時刻表示の右側から */
 .hour-content {
+  grid-column: 3;
   position: relative;
-  min-width: 0;
-  height: 42px;
-  min-height: 42px;
-  padding: 0;
-  display: block;
-  overflow: visible;
   border-bottom: 1px solid #F0F0F4;
 }
 
