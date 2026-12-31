@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -83,7 +82,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 /* 1時間の高さを固定 */
 .hour-row {
   display: grid;
-  grid-template-columns: 42px 1fr;
+  grid-template-columns: 42px minmax(0, 1fr);
   height: 42px;
   min-height: 42px;
   align-items: stretch;
@@ -112,6 +111,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   border-bottom: 1px solid #F0F0F4;
 }
 
+/* 現在時刻のライン */
 .current-time-line {
   position: absolute;
   left: 42px;
@@ -133,26 +133,27 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   top: -3px;
 }
 
-/* イベントは時間枠内に重ねて配置 */
+/* タイムラインの服薬記録 */
 .event {
   position: absolute;
   left: 0;
   top: 0;
   z-index: 2;
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 5px;
   width: 100%;
-  height: 18px;
+  height: 24px;
   border: none;
-  border-radius: 6px;
+  border-radius: 7px;
   padding: 2px 5px;
   margin: 0;
   text-align: left;
-  font-size: clamp(8px, 2.5vw, 11px);
-  line-height: 14px;
+  font-size: clamp(9px, 2.7vw, 11px);
+  line-height: 1;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
   cursor: grab;
   touch-action: none;
   user-select: none;
@@ -164,7 +165,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   position: fixed;
   z-index: 1000;
   width: 155px;
-  height: 18px;
+  height: 24px;
   pointer-events: none;
   opacity: .9;
   box-shadow: 0 5px 18px rgba(40,45,70,.16);
@@ -178,6 +179,41 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   color: #B96945;
   background: #FFF0E8;
 }
+
+/* 朝と夜のアイコン */
+.event-icon {
+  width: 19px;
+  height: 19px;
+  min-width: 19px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+.event-icon.sun {
+  background: #FFF0B8;
+}
+.event-icon.moon {
+  background: #DCDFFF;
+}
+.event-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.event-date {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: #777B87;
+  font-size: 9px;
+  font-weight: 500;
+  padding-left: 2px;
+}
+
 .controls {
   min-width: 0;
   display: flex;
@@ -424,7 +460,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 360px) {
   .main { grid-template-columns: 1.1fr .9fr; gap: 6px; }
-  .hour-row { grid-template-columns: 38px 1fr; }
+  .hour-row { grid-template-columns: 38px minmax(0, 1fr); }
   .current-time-line { left: 38px; }
   .med-button {
     min-height: 76px;
@@ -433,6 +469,8 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   }
   .med-name { font-size: 13px; }
   .dose-date-label { font-size: 16px; }
+  .event { gap: 3px; padding-left: 3px; padding-right: 3px; }
+  .event-date { font-size: 8px; }
 }
 </style>
 </head>
@@ -513,10 +551,10 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 <script>
 const STORAGE_KEY = "piyoMedicineRecords_v1";
 const medicines = [
-  { id: "am_l", name: "朝・ラプロス", type: "lapro" },
-  { id: "am_c", name: "朝・活性炭", type: "charcoal" },
-  { id: "pm_l", name: "夜・ラプロス", type: "lapro" },
-  { id: "pm_c", name: "夜・活性炭", type: "charcoal" }
+  { id: "am_l", name: "ラプロス", period: "am", type: "lapro" },
+  { id: "am_c", name: "活性炭", period: "am", type: "charcoal" },
+  { id: "pm_l", name: "ラプロス", period: "pm", type: "lapro" },
+  { id: "pm_c", name: "活性炭", period: "pm", type: "charcoal" }
 ];
 
 let records = {};
@@ -570,6 +608,10 @@ function formatDoseDate(dateKey) {
   const d = dateFromKey(dateKey);
   return `${d.getMonth() + 1}月${d.getDate()}日分`;
 }
+function formatShortDate(dateKey) {
+  const d = dateFromKey(dateKey);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
 function getMedicineFromKey(key) {
   return medicines.find(m => key.endsWith("_" + m.id));
 }
@@ -611,12 +653,31 @@ function updateHour(dateKey, hour) {
   hourRecords.forEach(item => {
     const event = document.createElement("button");
     event.className = `event ${item.medicine.type}`;
-    event.textContent = `${item.info.actualTime}　${item.medicine.name}`;
+    event.type = "button";
     event.title = "タップして日時を編集／長押しして上下に移動";
 
-    // 分数に応じて固定された1時間の枠内に配置
+    // 実際の服薬時刻の分数に合わせて配置
     const minute = Number(item.info.actualTime.slice(3, 5));
     event.style.top = `${(minute / 60) * 42}px`;
+
+    // 朝は太陽、夜は月
+    const icon = document.createElement("span");
+    icon.className = `event-icon ${item.medicine.period === "am" ? "sun" : "moon"}`;
+    icon.textContent = item.medicine.period === "am" ? "☀️" : "🌙";
+
+    // 薬名
+    const name = document.createElement("span");
+    name.className = "event-name";
+    name.textContent = item.medicine.name;
+
+    // 何日分の薬か
+    const date = document.createElement("span");
+    date.className = "event-date";
+    date.textContent = formatShortDate(item.key.slice(0, 10));
+
+    event.appendChild(icon);
+    event.appendChild(name);
+    event.appendChild(date);
 
     let startX = 0;
     let startY = 0;
