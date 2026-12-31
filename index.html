@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -5,7 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FAFAFC">
 <title>服薬記録</title>
-
 <style>
 :root {
   --bg: #FAFAFC;
@@ -13,9 +13,7 @@
   --muted: #9699A4;
   --line: #E9EAF0;
 }
-
 * { box-sizing: border-box; }
-
 html, body {
   margin: 0;
   width: 100%;
@@ -25,12 +23,7 @@ html, body {
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
 }
-
-button {
-  font: inherit;
-  -webkit-tap-highlight-color: transparent;
-}
-
+button { font: inherit; -webkit-tap-highlight-color: transparent; }
 .app {
   width: 100%;
   height: 100vh;
@@ -39,21 +32,14 @@ button {
   display: flex;
   flex-direction: column;
 }
-
 .topbar {
   height: 43px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   padding: 0 4px;
 }
-
-.date-label {
-  font-size: 16px;
-  font-weight: 700;
-}
-
 .calendar-open {
   border: none;
   background: #ECEEF5;
@@ -63,7 +49,6 @@ button {
   font-size: 12px;
   font-weight: 600;
 }
-
 .main {
   flex: 1;
   min-height: 0;
@@ -72,10 +57,8 @@ button {
   gap: 9px;
   padding-bottom: 3px;
 }
-
-/* 左側：連続するタイムライン */
-
 .timeline {
+  position: relative;
   min-width: 0;
   height: 100%;
   overflow-y: auto;
@@ -86,23 +69,26 @@ button {
   overscroll-behavior: contain;
   scrollbar-width: none;
 }
-
-.timeline::-webkit-scrollbar {
-  display: none;
+.timeline::-webkit-scrollbar { display: none; }
+.day-section { display: block; }
+.day-heading {
+  padding: 11px 0 8px;
+  color: #626879;
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: .2px;
+  border-bottom: 1px solid #E5E7EF;
 }
 
-.day-section {
-  display: block;
-}
-
+/* 1時間の高さを固定 */
 .hour-row {
   display: grid;
-  grid-template-columns: 37px 1fr;
+  grid-template-columns: 42px 1fr;
+  height: 42px;
   min-height: 42px;
-  height: auto;
   align-items: stretch;
+  border-bottom: none;
 }
-
 .hour-label {
   color: var(--muted);
   font-size: 10px;
@@ -111,59 +97,87 @@ button {
   font-variant-numeric: tabular-nums;
   display: flex;
   flex-direction: column;
-  gap: 1px;
+  gap: 4px;
 }
 
-.hour-label .day-mark {
-  font-size: 8px;
-  line-height: 1.1;
-  color: #7185D5;
-  font-weight: 700;
-  white-space: nowrap;
-}
-
+/* 罫線は時刻表示の右側から */
 .hour-content {
+  position: relative;
   min-width: 0;
+  height: 42px;
   min-height: 42px;
-  height: auto;
-  padding: 3px 0;
-  border-bottom: 1px solid #F0F0F4;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 2px;
+  padding: 0;
+  display: block;
   overflow: visible;
+  border-bottom: 1px solid #F0F0F4;
 }
 
+.current-time-line {
+  position: absolute;
+  left: 42px;
+  right: 0;
+  height: 2px;
+  background: #E65C64;
+  z-index: 5;
+  pointer-events: none;
+  display: none;
+}
+.current-time-line::before {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #E65C64;
+  left: -4px;
+  top: -3px;
+}
+
+/* イベントは時間枠内に重ねて配置 */
 .event {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
   display: block;
-  flex-shrink: 0;
   width: 100%;
+  height: 18px;
   border: none;
-  border-radius: 5px;
-  padding: 3px 4px;
+  border-radius: 6px;
+  padding: 2px 5px;
   margin: 0;
   text-align: left;
   font-size: clamp(8px, 2.5vw, 11px);
-  line-height: 1.35;
+  line-height: 14px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  transform: translateY(-50%);
 }
-
+.event.dragging { opacity: .35; }
+.event-ghost {
+  position: fixed;
+  z-index: 1000;
+  width: 155px;
+  height: 18px;
+  pointer-events: none;
+  opacity: .9;
+  box-shadow: 0 5px 18px rgba(40,45,70,.16);
+  transform: none;
+}
 .event.lapro {
   color: #405FB7;
   background: #E7EDFF;
 }
-
 .event.charcoal {
   color: #B96945;
   background: #FFF0E8;
 }
-
-/* 右側：服薬ボタン */
-
 .controls {
   min-width: 0;
   display: flex;
@@ -172,103 +186,95 @@ button {
   gap: 8px;
   padding: 4px 0 8px;
 }
-
 .dose-date-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 3px;
+  gap: 5px;
+  padding: 2px 0 7px;
 }
-
 .dose-date-label {
   flex: 1;
   min-width: 0;
   border: none;
   background: transparent;
-  color: #777B89;
-  font-size: 14px;
-  font-weight: 700;
-  padding: 8px 0;
+  color: #555B70;
+  font-size: 17px;
+  font-weight: 750;
+  padding: 9px 0;
   text-align: center;
-  border-radius: 9px;
+  border-radius: 10px;
+  letter-spacing: .2px;
 }
-
-.dose-date-label:active {
-  background: #ECEEF5;
-}
-
+.dose-date-label:active { background: #ECEEF5; }
 .date-nav-button {
   flex-shrink: 0;
-  width: 29px;
-  height: 30px;
+  width: 32px;
+  height: 34px;
   border: none;
-  border-radius: 10px;
+  border-radius: 11px;
   background: #ECEEF5;
   color: #626879;
-  font-size: 19px;
+  font-size: 21px;
   line-height: 1;
 }
-
 .group {
   display: flex;
   flex-direction: column;
   gap: 9px;
 }
-
 .group-label {
   font-size: 13px;
   font-weight: 700;
   color: #777B89;
-  padding-left: 3px;
+  padding-left: 4px;
+  letter-spacing: .3px;
 }
-
 .med-button {
   width: 100%;
-  min-height: 94px;
+  min-height: 82px;
   border: none;
-  border-radius: 23px;
+  border-radius: 21px;
   color: white;
   display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 13px;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  padding: 13px 12px;
   text-align: left;
   cursor: pointer;
   position: relative;
 }
-
 .med-button.lapro {
   background: linear-gradient(135deg, #A8D8FF 0%, #829BFF 48%, #AE83EF 100%);
 }
-
 .med-button.charcoal {
   background: linear-gradient(135deg, #FFE19A 0%, #FFAD9C 52%, #ED8DBB 100%);
 }
-
+.med-name {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .1px;
+  white-space: nowrap;
+}
 .plus {
-  min-width: 26px;
-  height: 26px;
-  border: 2px solid rgba(255,255,255,.9);
+  min-width: 30px;
+  height: 30px;
+  border: 1.5px solid rgba(255,255,255,.85);
   border-radius: 20px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0 7px;
-  font-size: 17px;
+  font-size: 12px;
   line-height: 1;
+  font-weight: 700;
   color: white;
   font-variant-numeric: tabular-nums;
+  background: rgba(255,255,255,.16);
+  white-space: nowrap;
 }
-
-.med-name {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-/* 月間カレンダー */
-
 .calendar-page {
   flex: 1;
   min-height: 0;
@@ -276,28 +282,15 @@ button {
   flex-direction: column;
   padding: 5px 2px 12px;
 }
-
-.calendar-page.show {
-  display: flex;
-}
-
+.calendar-page.show { display: flex; }
 .month-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 8px 5px 18px;
 }
-
-.month-title {
-  font-size: 19px;
-  font-weight: 700;
-}
-
-.month-nav {
-  display: flex;
-  gap: 8px;
-}
-
+.month-title { font-size: 19px; font-weight: 700; }
+.month-nav { display: flex; gap: 8px; }
 .month-nav button {
   border: none;
   border-radius: 12px;
@@ -307,13 +300,11 @@ button {
   height: 35px;
   font-size: 18px;
 }
-
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px 3px;
 }
-
 .weekday {
   text-align: center;
   color: var(--muted);
@@ -321,7 +312,6 @@ button {
   font-weight: 600;
   padding-bottom: 8px;
 }
-
 .day-cell {
   border: none;
   background: transparent;
@@ -336,33 +326,21 @@ button {
   color: var(--text);
   font-size: 14px;
 }
-
 .day-cell.selected {
   background: #E8EDFF;
   color: #405FB7;
   font-weight: 700;
 }
-
-.day-cell.today {
-  outline: 1px solid #AAB9F5;
-}
-
-.dots {
-  display: flex;
-  gap: 3px;
-  height: 5px;
-}
-
+.day-cell.today { outline: 1px solid #AAB9F5; }
+.dots { display: flex; gap: 3px; height: 5px; }
 .dot {
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: #E0E1E7;
 }
-
 .dot.done-l { background: #718CFA; }
 .dot.done-c { background: #F2A078; }
-
 .back-button {
   margin-top: auto;
   border: none;
@@ -372,79 +350,130 @@ button {
   color: #626879;
   font-weight: 600;
 }
-
+.edit-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(35, 38, 50, .32);
+}
+.edit-overlay.show { display: flex; }
+.edit-panel {
+  width: 100%;
+  max-width: 340px;
+  padding: 22px 20px 18px;
+  border-radius: 22px;
+  background: #FFFFFF;
+}
+.edit-title {
+  margin: 0 0 5px;
+  font-size: 17px;
+  font-weight: 700;
+  color: #30323A;
+}
+.edit-subtitle {
+  margin: 0 0 20px;
+  color: #9699A4;
+  font-size: 12px;
+}
+.edit-field { display: block; margin-bottom: 15px; }
+.edit-field span {
+  display: block;
+  margin-bottom: 7px;
+  color: #777B89;
+  font-size: 12px;
+  font-weight: 600;
+}
+.edit-field input {
+  width: 100%;
+  height: 46px;
+  border: 1px solid #E5E6ED;
+  border-radius: 12px;
+  padding: 0 12px;
+  background: #FAFAFC;
+  color: #30323A;
+  font: inherit;
+  font-size: 16px;
+}
+.edit-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+.edit-actions button {
+  flex: 1;
+  min-height: 43px;
+  border: none;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.edit-cancel { background: #ECEEF5; color: #626879; }
+.edit-save { background: #829BFF; color: white; }
+.edit-delete {
+  display: block;
+  margin: 14px auto 0;
+  padding: 7px 12px;
+  border: none;
+  background: transparent;
+  color: #D4777D;
+  font-size: 12px;
+}
 @media (max-width: 360px) {
-  .main {
-    grid-template-columns: 1.1fr .9fr;
-    gap: 6px;
-  }
-
-  .hour-row {
-    grid-template-columns: 34px 1fr;
-  }
-
+  .main { grid-template-columns: 1.1fr .9fr; gap: 6px; }
+  .hour-row { grid-template-columns: 38px 1fr; }
+  .current-time-line { left: 38px; }
   .med-button {
-    min-height: 88px;
-    padding: 11px;
-    border-radius: 20px;
+    min-height: 76px;
+    padding: 11px 9px;
+    border-radius: 19px;
   }
-
   .med-name { font-size: 13px; }
-
-  .dose-date-label {
-    font-size: 13px;
-  }
+  .dose-date-label { font-size: 16px; }
 }
 </style>
 </head>
-
 <body>
 <div class="app">
-
   <div class="topbar">
-    <div class="date-label" id="dateLabel"></div>
     <button class="calendar-open" id="calendarOpen">カレンダー</button>
   </div>
 
   <div class="main" id="mainPage">
-    <div class="timeline" id="timeline"></div>
-
+    <div class="timeline" id="timeline">
+      <div class="current-time-line" id="currentTimeLine"></div>
+    </div>
     <div class="controls">
-
       <div class="dose-date-nav">
         <button class="date-nav-button" id="prevDay" aria-label="前日">‹</button>
         <button class="dose-date-label" id="doseDateLabel"></button>
         <button class="date-nav-button" id="nextDay" aria-label="翌日">›</button>
       </div>
-
       <div class="group">
         <div class="group-label">朝</div>
-
         <button class="med-button lapro" data-id="am_l">
-          <span class="plus">+</span>
           <span class="med-name">ラプロス</span>
-        </button>
-
-        <button class="med-button charcoal" data-id="am_c">
           <span class="plus">+</span>
+        </button>
+        <button class="med-button charcoal" data-id="am_c">
           <span class="med-name">活性炭</span>
+          <span class="plus">+</span>
         </button>
       </div>
-
       <div class="group">
         <div class="group-label">夜</div>
-
         <button class="med-button lapro" data-id="pm_l">
-          <span class="plus">+</span>
           <span class="med-name">ラプロス</span>
-        </button>
-
-        <button class="med-button charcoal" data-id="pm_c">
           <span class="plus">+</span>
+        </button>
+        <button class="med-button charcoal" data-id="pm_c">
           <span class="med-name">活性炭</span>
+          <span class="plus">+</span>
         </button>
       </div>
-
     </div>
   </div>
 
@@ -456,42 +485,52 @@ button {
         <button id="nextMonth">›</button>
       </div>
     </div>
-
     <div class="calendar-grid" id="calendarGrid"></div>
-
-    <button class="back-button" id="calendarBack">
-      記録画面に戻る
-    </button>
+    <button class="back-button" id="calendarBack">記録画面に戻る</button>
   </div>
+</div>
 
+<div class="edit-overlay" id="editOverlay">
+  <div class="edit-panel">
+    <h2 class="edit-title">服薬日時を変更</h2>
+    <p class="edit-subtitle" id="editMedicineName"></p>
+    <label class="edit-field">
+      <span>実際に薬をあげた日</span>
+      <input type="date" id="editDate">
+    </label>
+    <label class="edit-field">
+      <span>時刻</span>
+      <input type="time" id="editTime">
+    </label>
+    <div class="edit-actions">
+      <button class="edit-cancel" id="editCancel">キャンセル</button>
+      <button class="edit-save" id="editSave">保存する</button>
+    </div>
+    <button class="edit-delete" id="editDelete">この記録を削除</button>
+  </div>
 </div>
 
 <script>
 const STORAGE_KEY = "piyoMedicineRecords_v1";
-
 const medicines = [
-  { id: "am_l", name: "ラプロス", type: "lapro" },
-  { id: "am_c", name: "活性炭", type: "charcoal" },
-  { id: "pm_l", name: "ラプロス", type: "lapro" },
-  { id: "pm_c", name: "活性炭", type: "charcoal" }
+  { id: "am_l", name: "朝・ラプロス", type: "lapro" },
+  { id: "am_c", name: "朝・活性炭", type: "charcoal" },
+  { id: "pm_l", name: "夜・ラプロス", type: "lapro" },
+  { id: "pm_c", name: "夜・活性炭", type: "charcoal" }
 ];
 
 let records = {};
-
 try {
   records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
 } catch (e) {
   records = {};
 }
 
-/* 旧形式の記録を新形式に変換 */
 Object.keys(records).forEach(key => {
-  const value = records[key];
-
-  if (typeof value === "string") {
+  if (typeof records[key] === "string") {
     records[key] = {
       actualDate: key.slice(0, 10),
-      actualTime: value
+      actualTime: records[key]
     };
   }
 });
@@ -499,35 +538,25 @@ Object.keys(records).forEach(key => {
 function saveRecords() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
 }
-
 function localDateString(date = new Date()) {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, "0");
   const d = String(date.getDate()).padStart(2, "0");
   return `${y}-${m}-${d}`;
 }
-
 function dateFromKey(key) {
   const [y, m, d] = key.split("-").map(Number);
   return new Date(y, m - 1, d);
 }
-
 function recordKey(date, id) {
   return `${date}_${id}`;
 }
-
 function getRecordInfo(key) {
   const value = records[key];
-
   if (!value) return null;
-
   if (typeof value === "string") {
-    return {
-      actualDate: key.slice(0, 10),
-      actualTime: value
-    };
+    return { actualDate: key.slice(0, 10), actualTime: value };
   }
-
   return value;
 }
 
@@ -535,100 +564,166 @@ let selectedDate = localDateString();
 let lastToday = localDateString();
 let calendarYear = new Date().getFullYear();
 let calendarMonth = new Date().getMonth();
-
-function formatDate(dateKey) {
-  const d = dateFromKey(dateKey);
-  const weekdays = ["日","月","火","水","木","金","土"];
-  return `${d.getMonth() + 1}月${d.getDate()}日（${weekdays[d.getDay()]}）`;
-}
+let editingKey = null;
 
 function formatDoseDate(dateKey) {
   const d = dateFromKey(dateKey);
   return `${d.getMonth() + 1}月${d.getDate()}日分`;
 }
-
-function formatTime(dateKey, id) {
-  const info = getRecordInfo(recordKey(dateKey, id));
-  return info ? info.actualTime : "+";
-}
-
-/* 記録のキーから薬の種類を正しく判別する */
-
 function getMedicineFromKey(key) {
   return medicines.find(m => key.endsWith("_" + m.id));
 }
 
-function getAssignedDateFromKey(key) {
-  return key.slice(0, 10);
+function refreshTimelineAfterChange() {
+  const timeline = document.getElementById("timeline");
+  const oldScrollTop = timeline.scrollTop;
+  renderTimeline(false);
+  timeline.scrollTop = oldScrollTop;
+  updateButtons();
+  if (document.getElementById("calendarPage").classList.contains("show")) {
+    renderCalendar();
+  }
 }
-
-/* 左側の1時間分を更新 */
 
 function updateHour(dateKey, hour) {
   const timeline = document.getElementById("timeline");
-
   const row = Array.from(timeline.querySelectorAll(".hour-row"))
-    .find(el =>
-      el.dataset.date === dateKey &&
-      Number(el.dataset.hour) === hour
-    );
-
+    .find(el => el.dataset.date === dateKey && Number(el.dataset.hour) === hour);
   if (!row) return false;
 
   const content = row.querySelector(".hour-content");
   content.innerHTML = "";
 
   const hourRecords = Object.keys(records)
-    .map(key => {
-      const medicine = getMedicineFromKey(key);
-      const info = getRecordInfo(key);
-
-      return {
-        key,
-        medicine,
-        info
-      };
-    })
+    .map(key => ({
+      key,
+      medicine: getMedicineFromKey(key),
+      info: getRecordInfo(key)
+    }))
     .filter(item =>
       item.medicine &&
       item.info &&
       item.info.actualDate === dateKey &&
       Number(item.info.actualTime.slice(0, 2)) === hour
     )
-    .sort((a, b) =>
-      a.info.actualTime.localeCompare(b.info.actualTime)
-    );
+    .sort((a, b) => a.info.actualTime.localeCompare(b.info.actualTime));
 
   hourRecords.forEach(item => {
     const event = document.createElement("button");
     event.className = `event ${item.medicine.type}`;
-    event.textContent =
-      `${item.info.actualTime}　${item.medicine.name}`;
-    event.title = "タップすると記録を削除します";
+    event.textContent = `${item.info.actualTime}　${item.medicine.name}`;
+    event.title = "タップして日時を編集／長押しして上下に移動";
+
+    // 分数に応じて固定された1時間の枠内に配置
+    const minute = Number(item.info.actualTime.slice(3, 5));
+    event.style.top = `${(minute / 60) * 42}px`;
+
+    let startX = 0;
+    let startY = 0;
+    let dragging = false;
+    let ghost = null;
+
+    event.addEventListener("pointerdown", e => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      startX = e.clientX;
+      startY = e.clientY;
+      dragging = false;
+      event.setPointerCapture(e.pointerId);
+    });
+
+    event.addEventListener("pointermove", e => {
+      if (!event.hasPointerCapture(e.pointerId)) return;
+      const distance = Math.hypot(e.clientX - startX, e.clientY - startY);
+      if (!dragging && distance > 7) {
+        dragging = true;
+        event.classList.add("dragging");
+        ghost = event.cloneNode(true);
+        ghost.classList.remove("dragging");
+        ghost.classList.add("event-ghost");
+        document.body.appendChild(ghost);
+      }
+      if (dragging && ghost) {
+        ghost.style.left = `${e.clientX + 9}px`;
+        ghost.style.top = `${e.clientY - 15}px`;
+      }
+    });
+
+    function finishDrag(e) {
+      if (!event.hasPointerCapture(e.pointerId)) return;
+      if (dragging) {
+        event.dataset.dragged = "1";
+        event.classList.remove("dragging");
+        if (ghost) ghost.remove();
+
+        const hit = document.elementFromPoint(e.clientX, e.clientY);
+        const targetRow = hit && hit.closest ? hit.closest(".hour-row") : null;
+        const timeline = document.getElementById("timeline");
+
+        if (targetRow && timeline.contains(targetRow)) {
+          const rect = targetRow.getBoundingClientRect();
+          const ratio = Math.max(0, Math.min(.999, (e.clientY - rect.top) / rect.height));
+          const minuteInHour = Math.round((ratio * 60) / 15) * 15;
+          const targetDate = dateFromKey(targetRow.dataset.date);
+          targetDate.setHours(Number(targetRow.dataset.hour), minuteInHour, 0, 0);
+
+          const actualDate = localDateString(targetDate);
+          const actualTime = `${String(targetDate.getHours()).padStart(2, "0")}:${String(targetDate.getMinutes()).padStart(2, "0")}`;
+          const current = getRecordInfo(item.key);
+
+          if (current && (current.actualDate !== actualDate || current.actualTime !== actualTime)) {
+            records[item.key] = { actualDate, actualTime };
+            saveRecords();
+            refreshTimelineAfterChange();
+          }
+        }
+        setTimeout(() => { event.dataset.dragged = "0"; }, 250);
+      }
+      if (ghost) ghost.remove();
+      event.classList.remove("dragging");
+      dragging = false;
+    }
+
+    event.addEventListener("pointerup", finishDrag);
+    event.addEventListener("pointercancel", finishDrag);
 
     event.addEventListener("click", () => {
-      delete records[item.key];
-      saveRecords();
-
-      updateHour(dateKey, hour);
-      updateButtons();
-
-      if (document.getElementById("calendarPage").classList.contains("show")) {
-        renderCalendar();
-      }
+      if (event.dataset.dragged === "1") return;
+      openEditor(item.key);
     });
 
     content.appendChild(event);
   });
-
   return true;
 }
 
-/* 左側の連続タイムラインを作成 */
+function updateCurrentTimeLine() {
+  const line = document.getElementById("currentTimeLine");
+  const timeline = document.getElementById("timeline");
+  if (!line || !timeline) return;
+
+  const now = new Date();
+  const dateKey = localDateString(now);
+  const hour = now.getHours();
+  const minute = now.getMinutes();
+
+  const row = Array.from(timeline.querySelectorAll(".hour-row"))
+    .find(el => el.dataset.date === dateKey && Number(el.dataset.hour) === hour);
+
+  if (!row) {
+    line.style.display = "none";
+    return;
+  }
+
+  const top = row.offsetTop + row.offsetHeight * (minute / 60);
+  line.style.top = `${top}px`;
+  line.style.display = "block";
+}
 
 function renderTimeline(centerOnCurrentTime = false) {
   const timeline = document.getElementById("timeline");
+  const line = document.getElementById("currentTimeLine");
   timeline.innerHTML = "";
+  timeline.appendChild(line);
 
   const baseDate = dateFromKey(selectedDate);
 
@@ -636,9 +731,14 @@ function renderTimeline(centerOnCurrentTime = false) {
     const date = new Date(baseDate);
     date.setDate(date.getDate() + offset);
     const dateKey = localDateString(date);
-
     const section = document.createElement("div");
     section.className = "day-section";
+
+    const heading = document.createElement("div");
+    heading.className = "day-heading";
+    heading.textContent =
+      `${date.getMonth() + 1}月${date.getDate()}日（${["日","月","火","水","木","金","土"][date.getDay()]}）`;
+    section.appendChild(heading);
 
     for (let hour = 0; hour < 24; hour++) {
       const row = document.createElement("div");
@@ -648,196 +748,154 @@ function renderTimeline(centerOnCurrentTime = false) {
 
       const label = document.createElement("div");
       label.className = "hour-label";
-
       const timeLabel = document.createElement("span");
-      timeLabel.textContent =
-        String(hour).padStart(2, "0") + ":00";
+      timeLabel.textContent = hour + ":00";
       label.appendChild(timeLabel);
-
-      if (hour === 0) {
-        const dayMark = document.createElement("span");
-        dayMark.className = "day-mark";
-        dayMark.textContent =
-          `${date.getMonth() + 1}/${date.getDate()}`;
-        label.appendChild(dayMark);
-      }
 
       const content = document.createElement("div");
       content.className = "hour-content";
-
       row.appendChild(label);
       row.appendChild(content);
       section.appendChild(row);
     }
 
     timeline.appendChild(section);
-
-    for (let hour = 0; hour < 24; hour++) {
-      updateHour(dateKey, hour);
-    }
+    for (let hour = 0; hour < 24; hour++) updateHour(dateKey, hour);
   }
+
+  updateCurrentTimeLine();
 
   if (centerOnCurrentTime) {
     requestAnimationFrame(() => {
       const now = new Date();
       scrollTimelineToDate(localDateString(now), now.getHours(), false);
+      updateCurrentTimeLine();
     });
   }
 }
 
-/* 指定した日・時刻へ左側を移動 */
-
 function scrollTimelineToDate(dateKey, hour = 0, smooth = true) {
   const timeline = document.getElementById("timeline");
-
   let row = Array.from(timeline.querySelectorAll(".hour-row"))
-    .find(el =>
-      el.dataset.date === dateKey &&
-      Number(el.dataset.hour) === hour
-    );
+    .find(el => el.dataset.date === dateKey && Number(el.dataset.hour) === hour);
 
-  // 表示範囲外なら、指定日を中心にタイムラインを作り直す
   if (!row) {
     renderTimeline(false);
-
     row = Array.from(timeline.querySelectorAll(".hour-row"))
-      .find(el =>
-        el.dataset.date === dateKey &&
-        Number(el.dataset.hour) === hour
-      );
+      .find(el => el.dataset.date === dateKey && Number(el.dataset.hour) === hour);
   }
-
   if (!row) return;
 
-  const top =
-    row.getBoundingClientRect().top -
-    timeline.getBoundingClientRect().top +
-    timeline.scrollTop;
-
+  const top = row.getBoundingClientRect().top -
+    timeline.getBoundingClientRect().top + timeline.scrollTop;
   timeline.scrollTo({
     top: Math.max(0, top),
     behavior: smooth ? "smooth" : "auto"
   });
 }
 
-/* 右側のボタン表示 */
-
 function updateButtons() {
   document.querySelectorAll(".med-button").forEach(button => {
     const id = button.dataset.id;
     const info = getRecordInfo(recordKey(selectedDate, id));
     const status = button.querySelector(".plus");
-
-    if (info) {
-      button.classList.add("recorded");
-      status.textContent = info.actualTime;
-    } else {
-      button.classList.remove("recorded");
-      status.textContent = "+";
-    }
+    status.textContent = info ? info.actualTime : "+";
   });
-
-  document.getElementById("doseDateLabel").textContent =
-    formatDoseDate(selectedDate);
-}
-
-function renderHeader() {
-  document.getElementById("dateLabel").textContent =
-    formatDate(selectedDate);
+  document.getElementById("doseDateLabel").textContent = formatDoseDate(selectedDate);
 }
 
 function render() {
-  renderHeader();
-  renderTimeline();
   updateButtons();
+  renderTimeline();
 }
-
-/* 前日・翌日へ移動 */
 
 function changeSelectedDate(amount) {
   const date = dateFromKey(selectedDate);
   date.setDate(date.getDate() + amount);
   selectedDate = localDateString(date);
-
-  renderHeader();
   updateButtons();
-
-  // 選択した日付をタイムラインの表示範囲に含める
   renderTimeline(false);
 }
-
-document.getElementById("prevDay").addEventListener("click", () => {
-  changeSelectedDate(-1);
-});
-
-document.getElementById("nextDay").addEventListener("click", () => {
-  changeSelectedDate(1);
-});
-
-/* 日付表示を押すと、その日のタイムラインへ移動 */
-
+document.getElementById("prevDay").addEventListener("click", () => changeSelectedDate(-1));
+document.getElementById("nextDay").addEventListener("click", () => changeSelectedDate(1));
 document.getElementById("doseDateLabel").addEventListener("click", () => {
   scrollTimelineToDate(selectedDate, 0, true);
 });
 
-/* 服薬ボタン */
+function openEditor(key) {
+  const info = getRecordInfo(key);
+  const medicine = getMedicineFromKey(key);
+  if (!info || !medicine) return;
+
+  editingKey = key;
+  document.getElementById("editMedicineName").textContent = medicine.name;
+  document.getElementById("editDate").value = info.actualDate;
+  document.getElementById("editTime").value = info.actualTime;
+  document.getElementById("editOverlay").classList.add("show");
+}
+
+function closeEditor() {
+  document.getElementById("editOverlay").classList.remove("show");
+  editingKey = null;
+}
+document.getElementById("editCancel").addEventListener("click", closeEditor);
+document.getElementById("editOverlay").addEventListener("click", event => {
+  if (event.target.id === "editOverlay") closeEditor();
+});
+
+document.getElementById("editSave").addEventListener("click", () => {
+  if (!editingKey) return;
+  const actualDate = document.getElementById("editDate").value;
+  const actualTime = document.getElementById("editTime").value;
+  if (!actualDate || !actualTime) {
+    alert("日付と時刻を入力してください。");
+    return;
+  }
+  records[editingKey] = { actualDate, actualTime };
+  saveRecords();
+  closeEditor();
+  refreshTimelineAfterChange();
+});
+
+document.getElementById("editDelete").addEventListener("click", () => {
+  if (!editingKey) return;
+  delete records[editingKey];
+  saveRecords();
+  closeEditor();
+  refreshTimelineAfterChange();
+});
 
 document.querySelectorAll(".med-button").forEach(button => {
+  const status = button.querySelector(".plus");
+
+  status.addEventListener("click", event => {
+    const key = recordKey(selectedDate, button.dataset.id);
+    if (!getRecordInfo(key)) return;
+    event.stopPropagation();
+    openEditor(key);
+  });
+
   button.addEventListener("click", () => {
-    const id = button.dataset.id;
-    const key = recordKey(selectedDate, id);
+    const key = recordKey(selectedDate, button.dataset.id);
     const oldRecord = getRecordInfo(key);
 
     if (oldRecord) {
-      // 記録を取り消す
       delete records[key];
-
-      updateHour(
-        oldRecord.actualDate,
-        Number(oldRecord.actualTime.slice(0, 2))
-      );
-
     } else {
-      // 実際に薬をあげた日時を保存
       const now = new Date();
       const actualDate = localDateString(now);
-      const actualTime =
-        String(now.getHours()).padStart(2, "0") +
-        ":" +
-        String(now.getMinutes()).padStart(2, "0");
-
-      records[key] = {
-        actualDate,
-        actualTime
-      };
-
-      // 実際の服薬日時の行を更新
-      const updated = updateHour(
-        actualDate,
-        Number(actualTime.slice(0, 2))
-      );
-
-      // 表示範囲外だった場合はタイムラインを再作成
-      if (!updated) {
-        renderTimeline(false);
-      }
+      const actualTime = String(now.getHours()).padStart(2, "0") +
+        ":" + String(now.getMinutes()).padStart(2, "0");
+      records[key] = { actualDate, actualTime };
     }
-
     saveRecords();
-    updateButtons();
-
-    if (document.getElementById("calendarPage").classList.contains("show")) {
-      renderCalendar();
-    }
+    refreshTimelineAfterChange();
   });
 });
-
-/* 月間カレンダー */
 
 function renderCalendar() {
   const grid = document.getElementById("calendarGrid");
   grid.innerHTML = "";
-
   document.getElementById("monthTitle").textContent =
     `${calendarYear}年${calendarMonth + 1}月`;
 
@@ -848,31 +906,19 @@ function renderCalendar() {
     grid.appendChild(el);
   });
 
-  const firstDay =
-    new Date(calendarYear, calendarMonth, 1).getDay();
-
-  const lastDate =
-    new Date(calendarYear, calendarMonth + 1, 0).getDate();
+  const firstDay = new Date(calendarYear, calendarMonth, 1).getDay();
+  const lastDate = new Date(calendarYear, calendarMonth + 1, 0).getDate();
 
   for (let i = 0; i < firstDay; i++) {
     grid.appendChild(document.createElement("div"));
   }
 
   for (let day = 1; day <= lastDate; day++) {
-    const dateKey = localDateString(
-      new Date(calendarYear, calendarMonth, day)
-    );
-
+    const dateKey = localDateString(new Date(calendarYear, calendarMonth, day));
     const cell = document.createElement("button");
     cell.className = "day-cell";
-
-    if (dateKey === selectedDate) {
-      cell.classList.add("selected");
-    }
-
-    if (dateKey === localDateString()) {
-      cell.classList.add("today");
-    }
+    if (dateKey === selectedDate) cell.classList.add("selected");
+    if (dateKey === localDateString()) cell.classList.add("today");
 
     const number = document.createElement("span");
     number.textContent = day;
@@ -880,21 +926,14 @@ function renderCalendar() {
 
     const dots = document.createElement("div");
     dots.className = "dots";
-
     medicines.forEach(m => {
       const dot = document.createElement("span");
       dot.className = "dot";
-
-      // 割り当て日を基準に表示
       if (records[recordKey(dateKey, m.id)]) {
-        dot.classList.add(
-          m.type === "lapro" ? "done-l" : "done-c"
-        );
+        dot.classList.add(m.type === "lapro" ? "done-l" : "done-c");
       }
-
       dots.appendChild(dot);
     });
-
     cell.appendChild(dots);
 
     cell.addEventListener("click", () => {
@@ -902,7 +941,6 @@ function renderCalendar() {
       closeCalendar();
       render();
     });
-
     grid.appendChild(cell);
   }
 }
@@ -910,14 +948,11 @@ function renderCalendar() {
 function openCalendar() {
   document.getElementById("mainPage").style.display = "none";
   document.getElementById("calendarPage").classList.add("show");
-
   const d = dateFromKey(selectedDate);
   calendarYear = d.getFullYear();
   calendarMonth = d.getMonth();
-
   renderCalendar();
 }
-
 function closeCalendar() {
   document.getElementById("calendarPage").classList.remove("show");
   document.getElementById("mainPage").style.display = "grid";
@@ -926,64 +961,39 @@ function closeCalendar() {
 
 document.getElementById("calendarOpen").addEventListener("click", () => {
   const page = document.getElementById("calendarPage");
-
-  if (page.classList.contains("show")) {
-    closeCalendar();
-  } else {
-    openCalendar();
-  }
+  if (page.classList.contains("show")) closeCalendar();
+  else openCalendar();
 });
-
 document.getElementById("calendarBack").addEventListener("click", closeCalendar);
 
 document.getElementById("prevMonth").addEventListener("click", () => {
   calendarMonth--;
-
-  if (calendarMonth < 0) {
-    calendarMonth = 11;
-    calendarYear--;
-  }
-
+  if (calendarMonth < 0) { calendarMonth = 11; calendarYear--; }
   renderCalendar();
 });
-
 document.getElementById("nextMonth").addEventListener("click", () => {
   calendarMonth++;
-
-  if (calendarMonth > 11) {
-    calendarMonth = 0;
-    calendarYear++;
-  }
-
+  if (calendarMonth > 11) { calendarMonth = 0; calendarYear++; }
   renderCalendar();
 });
-
-/* 日付が変わったら当日分へ切り替える */
 
 function checkDateChange() {
   const today = localDateString();
-
   if (today === lastToday) return;
-
-  // 前日分を表示していた場合だけ、自動で当日分へ切り替える
   if (selectedDate === lastToday) {
     selectedDate = today;
-    renderHeader();
     updateButtons();
+    renderTimeline(false);
   }
-
   lastToday = today;
 }
 
 setInterval(checkDateChange, 15000);
+setInterval(updateCurrentTimeLine, 30000);
 
-/* 初回表示 */
-
-renderHeader();
 renderTimeline(true);
 updateButtons();
 saveRecords();
-
 </script>
 </body>
 </html>
