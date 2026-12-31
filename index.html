@@ -92,7 +92,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 /* 1時間の高さを固定 */
 .hour-row {
   display:grid;
-  grid-template-columns:82px minmax(0,1fr);
+  grid-template-columns:max-content minmax(0,1fr);
   height:42px;
   min-height:42px;
   align-items:stretch;
@@ -115,6 +115,8 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   font-weight:500;
   padding-top:4px;
   font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+  width:max-content;
 }
 
 /* 罫線 */
