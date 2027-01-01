@@ -749,10 +749,10 @@ vertical-align: middle;
       <button type="button" class="edit-date-button" id="editDateButton"></button>
     </label>
 
-    <label class="edit-field">
-      <span>時刻</span>
-      <input type="time" id="editTime">
-    </label>
+<label class="edit-field">
+  <span>時刻</span>
+  <button type="button" class="edit-time-button" id="editTimeButton"></button>
+</label>
 
     <div class="edit-actions">
       <button class="edit-cancel" id="editCancel">キャンセル</button>
@@ -778,6 +778,32 @@ vertical-align: middle;
       </div>
     </div>
   </div>
+  <div class="time-picker-overlay" id="timePickerOverlay">
+  <div class="time-picker-panel">
+    <h3 class="time-picker-title">時刻を選択</h3>
+
+    <div class="time-picker-display">
+      <div class="time-picker-column">
+        <button type="button" id="hourUp">▲</button>
+        <div id="pickerHour">09</div>
+        <button type="button" id="hourDown">▼</button>
+      </div>
+
+      <span>：</span>
+
+      <div class="time-picker-column">
+        <button type="button" id="minuteUp">▲</button>
+        <div id="pickerMinute">00</div>
+        <button type="button" id="minuteDown">▼</button>
+      </div>
+    </div>
+
+    <div class="time-picker-actions">
+      <button type="button" id="timePickerCancel">キャンセル</button>
+      <button type="button" id="timePickerConfirm">この時刻にする</button>
+    </div>
+  </div>
+</div>
 </div>
 
 <script>
