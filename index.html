@@ -672,6 +672,116 @@ vertical-align: middle;
   background: #829BFF;
   color: #FFFFFF;
 }
+  /* 時刻入力ボタン */
+.edit-time-button {
+  display: block;
+  width: 100%;
+  height: 46px;
+  padding: 0 12px;
+  border: 1px solid #E5E6ED;
+  border-radius: 12px;
+  background: #FAFAFC;
+  color: #30323A;
+  font-family: inherit;
+  font-size: 15px;
+  text-align: left;
+}
+
+/* 時刻選択画面 */
+.time-picker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(35, 38, 50, .35);
+  box-sizing: border-box;
+}
+
+.time-picker-overlay.show {
+  display: flex;
+}
+
+.time-picker-panel {
+  width: 100%;
+  max-width: 320px;
+  padding: 20px 18px 18px;
+  border-radius: 22px;
+  background: #FFFFFF;
+  box-sizing: border-box;
+}
+
+.time-picker-title {
+  margin: 0 0 22px;
+  color: #30323A;
+  font-size: 17px;
+  text-align: center;
+}
+
+.time-picker-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 24px;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+.time-picker-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.time-picker-column div {
+  width: 65px;
+  padding: 12px 0;
+  border-radius: 13px;
+  background: #ECEEF5;
+  color: #30323A;
+  text-align: center;
+  font-size: 25px;
+  font-variant-numeric: tabular-nums;
+}
+
+.time-picker-column button {
+  width: 65px;
+  height: 36px;
+  border: none;
+  border-radius: 10px;
+  background: #ECEEF5;
+  color: #626879;
+  font-size: 15px;
+}
+
+.time-picker-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.time-picker-actions button {
+  flex: 1;
+  min-width: 0;
+  min-height: 43px;
+  border: none;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#timePickerCancel {
+  background: #ECEEF5;
+  color: #626879;
+}
+
+#timePickerConfirm {
+  background: #829BFF;
+  color: #FFFFFF;
+}
 @media (max-width: 360px) {
  .main { grid-template-columns: 1fr 1fr; gap: 6px; }
   .med-button {
@@ -863,6 +973,9 @@ let calendarMonth = new Date().getMonth();
 let editingKey = null;
 let editSelectedDate = "";
 let pickerSelectedDate = "";
+  let editSelectedTime = "";
+let pickerHourValue = 0;
+let pickerMinuteValue = 0;
 function formatDoseDate(dateKey) {
   const d = dateFromKey(dateKey);
   return `${d.getMonth() + 1}月${d.getDate()}日分`;
@@ -1191,17 +1304,85 @@ function openEditor(key) {
 
   editingKey = key;
   editSelectedDate = info.actualDate;
+  editSelectedTime = info.actualTime;
 
   document.getElementById("editDateButton").textContent =
     formatPickerDate(editSelectedDate);
 
-  document.getElementById("editTime").value = info.actualTime;
+  document.getElementById("editTimeButton").textContent =
+    editSelectedTime;
+
   document.getElementById("editOverlay").classList.add("show");
 }
 function formatPickerDate(dateKey) {
   const [y, m, d] = dateKey.split("-").map(Number);
   return `${y}年${m}月${d}日`;
 }
+  function formatPickerTime() {
+  return `${String(pickerHourValue).padStart(2, "0")}:${String(pickerMinuteValue).padStart(2, "0")}`;
+}
+
+function renderTimePicker() {
+  document.getElementById("pickerHour").textContent =
+    String(pickerHourValue).padStart(2, "0");
+
+  document.getElementById("pickerMinute").textContent =
+    String(pickerMinuteValue).padStart(2, "0");
+}
+
+function openTimePicker() {
+  const parts = editSelectedTime.split(":").map(Number);
+
+  pickerHourValue = parts[0];
+  pickerMinuteValue = parts[1];
+
+  renderTimePicker();
+
+  document.getElementById("timePickerOverlay").classList.add("show");
+}
+
+function closeTimePicker() {
+  document.getElementById("timePickerOverlay").classList.remove("show");
+}
+
+document.getElementById("editTimeButton").addEventListener("click", openTimePicker);
+
+document.getElementById("hourUp").addEventListener("click", () => {
+  pickerHourValue = (pickerHourValue + 1) % 24;
+  renderTimePicker();
+});
+
+document.getElementById("hourDown").addEventListener("click", () => {
+  pickerHourValue = (pickerHourValue + 23) % 24;
+  renderTimePicker();
+});
+
+document.getElementById("minuteUp").addEventListener("click", () => {
+  pickerMinuteValue = (pickerMinuteValue + 1) % 60;
+  renderTimePicker();
+});
+
+document.getElementById("minuteDown").addEventListener("click", () => {
+  pickerMinuteValue = (pickerMinuteValue + 59) % 60;
+  renderTimePicker();
+});
+
+document.getElementById("timePickerCancel").addEventListener("click", closeTimePicker);
+
+document.getElementById("timePickerConfirm").addEventListener("click", () => {
+  editSelectedTime = formatPickerTime();
+
+  document.getElementById("editTimeButton").textContent =
+    editSelectedTime;
+
+  closeTimePicker();
+});
+
+document.getElementById("timePickerOverlay").addEventListener("click", event => {
+  if (event.target.id === "timePickerOverlay") {
+    closeTimePicker();
+  }
+});
 
 let pickerYear = new Date().getFullYear();
 let pickerMonth = new Date().getMonth();
@@ -1319,8 +1500,8 @@ document.getElementById("editOverlay").addEventListener("click", event => {
 
 document.getElementById("editSave").addEventListener("click", () => {
   if (!editingKey) return;
- const actualDate = editSelectedDate;
-  const actualTime = document.getElementById("editTime").value;
+const actualDate = editSelectedDate;
+const actualTime = editSelectedTime;
   if (!actualDate || !actualTime) {
     alert("日付と時刻を入力してください。");
     return;
