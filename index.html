@@ -116,7 +116,12 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   justify-content: flex-end;
 text-align: right;
 }
-
+.hour-label.time-only {
+  width: 38px;
+  min-width: 38px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+}
 /* 罫線の部分 */
 .hour-content {
   position: relative;
@@ -860,9 +865,8 @@ if (hour === 0) {
   label.appendChild(dateText);
   label.appendChild(timeText);
 } else {
+  label.classList.add("time-only");
   label.textContent = `${hour}:00`;
-  label.style.width = "32px";
-  label.style.justifyContent = "flex-end";
 }
 
 const content = document.createElement("div");
