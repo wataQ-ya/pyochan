@@ -651,7 +651,7 @@ function formatDoseDate(dateKey) {
 }
 function formatShortDate(dateKey) {
   const d = dateFromKey(dateKey);
-  return `${d.getMonth() + 1}/${d.getDate()}`;
+  return `${d.getMonth() + 1}月${d.getDate()}日`;
 }
 function getMedicineFromKey(key) {
   return medicines.find(m => key.endsWith("_" + m.id));
