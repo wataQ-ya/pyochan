@@ -690,16 +690,20 @@ function updateHour(dateKey, hour) {
       Number(item.info.actualTime.slice(0, 2)) === hour
     )
     .sort((a, b) => a.info.actualTime.localeCompare(b.info.actualTime));
-
+const sameTimeCounts = {};
   hourRecords.forEach(item => {
     const event = document.createElement("button");
     event.className = `event ${item.medicine.type}`;
     event.type = "button";
     event.title = "タップして日時を編集／長押しして上下に移動";
+    
+    // 同じ時刻の記録を少しずつずらして配置
+const time = item.info.actualTime;
+const sameTimeIndex = sameTimeCounts[time] || 0;
+sameTimeCounts[time] = sameTimeIndex + 1;
 
-    // 実際の服薬時刻の分数に合わせて配置
-    const minute = Number(item.info.actualTime.slice(3, 5));
-    event.style.top = `${(minute / 60) * 42}px`;
+const minute = Number(time.slice(3, 5));
+event.style.top = `${(minute / 60) * 42 + sameTimeIndex * 18}px`;
 
     // 朝は太陽、夜は月
     const icon = document.createElement("span");
