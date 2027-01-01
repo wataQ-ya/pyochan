@@ -469,8 +469,8 @@ font-weight: 700;
 }
 .edit-field input {
   display: block;
-  width: 100%;
-  max-width: 100%;
+  width: calc(100% - 12px);
+  max-width: calc(100% - 12px);
   min-width: 0;
   height: 46px;
   border: 1px solid #E5E6ED;
@@ -480,6 +480,7 @@ font-weight: 700;
   color: #30323A;
   font: inherit;
   font-size: 16px;
+  box-sizing: border-box;
 }
 .edit-actions {
   display: flex;
