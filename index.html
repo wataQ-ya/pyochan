@@ -540,6 +540,138 @@ vertical-align: middle;
   color: #D4777D;
   font-size: 12px;
 }
+  /* 日付入力ボタン */
+.edit-date-button {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin: 0;
+  padding: 0 12px;
+  border: 1px solid #E5E6ED;
+  border-radius: 12px;
+  background: #FAFAFC;
+  color: #30323A;
+  font-family: inherit;
+  font-size: 15px;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+/* 独自カレンダー */
+.date-picker-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(35, 38, 50, .35);
+  box-sizing: border-box;
+}
+
+.date-picker-overlay.show {
+  display: flex;
+}
+
+.date-picker-panel {
+  width: 100%;
+  max-width: 320px;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 22px;
+  background: #FFFFFF;
+  box-sizing: border-box;
+}
+
+.date-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.date-picker-header div {
+  font-size: 17px;
+  font-weight: 700;
+  color: #30323A;
+}
+
+.date-picker-header button {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 11px;
+  background: #ECEEF5;
+  color: #626879;
+  font-size: 22px;
+}
+
+.date-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px 2px;
+}
+
+.picker-weekday {
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9699A4;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.picker-day {
+  height: 38px;
+  min-width: 0;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: #30323A;
+  font-size: 13px;
+}
+
+.picker-day.selected {
+  background: #829BFF;
+  color: #FFFFFF;
+  font-weight: 700;
+}
+
+.picker-day.today:not(.selected) {
+  outline: 1px solid #AAB9F5;
+}
+
+.picker-empty {
+  height: 38px;
+}
+
+.date-picker-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.date-picker-actions button {
+  flex: 1;
+  min-width: 0;
+  min-height: 43px;
+  border: none;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+#pickerCancel {
+  background: #ECEEF5;
+  color: #626879;
+}
+
+#pickerConfirm {
+  background: #829BFF;
+  color: #FFFFFF;
+}
 @media (max-width: 360px) {
  .main { grid-template-columns: 1fr 1fr; gap: 6px; }
   .med-button {
@@ -611,20 +743,40 @@ vertical-align: middle;
 <div class="edit-overlay" id="editOverlay">
   <div class="edit-panel">
     <h2 class="edit-title">服薬日時を変更</h2>
-    <p class="edit-subtitle" id="editMedicineName"></p>
+
     <label class="edit-field">
-      <span>実際に薬をあげた日</span>
-      <input type="date" id="editDate">
+      <span>服薬日</span>
+      <button type="button" class="edit-date-button" id="editDateButton"></button>
     </label>
+
     <label class="edit-field">
       <span>時刻</span>
       <input type="time" id="editTime">
     </label>
+
     <div class="edit-actions">
       <button class="edit-cancel" id="editCancel">キャンセル</button>
       <button class="edit-save" id="editSave">保存する</button>
     </div>
+
     <button class="edit-delete" id="editDelete">この記録を削除</button>
+  </div>
+
+  <div class="date-picker-overlay" id="datePickerOverlay">
+    <div class="date-picker-panel">
+      <div class="date-picker-header">
+        <button type="button" id="pickerPrevMonth">‹</button>
+        <div id="pickerMonthTitle"></div>
+        <button type="button" id="pickerNextMonth">›</button>
+      </div>
+
+      <div class="date-picker-grid" id="datePickerGrid"></div>
+
+      <div class="date-picker-actions">
+        <button type="button" id="pickerCancel">キャンセル</button>
+        <button type="button" id="pickerConfirm">この日付にする</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -683,7 +835,8 @@ let lastToday = localDateString();
 let calendarYear = new Date().getFullYear();
 let calendarMonth = new Date().getMonth();
 let editingKey = null;
-
+let editSelectedDate = "";
+let pickerSelectedDate = "";
 function formatDoseDate(dateKey) {
   const d = dateFromKey(dateKey);
   return `${d.getMonth() + 1}月${d.getDate()}日分`;
@@ -1011,12 +1164,124 @@ function openEditor(key) {
   if (!info || !medicine) return;
 
   editingKey = key;
-  document.getElementById("editMedicineName").textContent = medicine.name;
-  document.getElementById("editDate").value = info.actualDate;
+  editSelectedDate = info.actualDate;
+
+  document.getElementById("editDateButton").textContent =
+    formatPickerDate(editSelectedDate);
+
   document.getElementById("editTime").value = info.actualTime;
   document.getElementById("editOverlay").classList.add("show");
 }
+function formatPickerDate(dateKey) {
+  const [y, m, d] = dateKey.split("-").map(Number);
+  return `${y}年${m}月${d}日`;
+}
 
+let pickerYear = new Date().getFullYear();
+let pickerMonth = new Date().getMonth();
+
+function openDatePicker() {
+  pickerSelectedDate = editSelectedDate;
+
+  const d = dateFromKey(pickerSelectedDate);
+  pickerYear = d.getFullYear();
+  pickerMonth = d.getMonth();
+
+  renderDatePicker();
+  document.getElementById("datePickerOverlay").classList.add("show");
+}
+
+function closeDatePicker() {
+  document.getElementById("datePickerOverlay").classList.remove("show");
+}
+
+function renderDatePicker() {
+  const grid = document.getElementById("datePickerGrid");
+  grid.innerHTML = "";
+
+  document.getElementById("pickerMonthTitle").textContent =
+    `${pickerYear}年${pickerMonth + 1}月`;
+
+  ["日", "月", "火", "水", "木", "金", "土"].forEach(day => {
+    const el = document.createElement("div");
+    el.className = "picker-weekday";
+    el.textContent = day;
+    grid.appendChild(el);
+  });
+
+  const firstDay = new Date(pickerYear, pickerMonth, 1).getDay();
+  const lastDate = new Date(pickerYear, pickerMonth + 1, 0).getDate();
+  const today = localDateString();
+
+  for (let i = 0; i < firstDay; i++) {
+    const empty = document.createElement("div");
+    empty.className = "picker-empty";
+    grid.appendChild(empty);
+  }
+
+  for (let day = 1; day <= lastDate; day++) {
+    const dateKey = localDateString(
+      new Date(pickerYear, pickerMonth, day)
+    );
+
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "picker-day";
+    button.textContent = day;
+
+    if (dateKey === pickerSelectedDate) {
+      button.classList.add("selected");
+    }
+
+    if (dateKey === today) {
+      button.classList.add("today");
+    }
+
+    button.addEventListener("click", () => {
+      pickerSelectedDate = dateKey;
+      renderDatePicker();
+    });
+
+    grid.appendChild(button);
+  }
+}
+
+document.getElementById("editDateButton").addEventListener("click", openDatePicker);
+
+document.getElementById("pickerPrevMonth").addEventListener("click", () => {
+  pickerMonth--;
+  if (pickerMonth < 0) {
+    pickerMonth = 11;
+    pickerYear--;
+  }
+  renderDatePicker();
+});
+
+document.getElementById("pickerNextMonth").addEventListener("click", () => {
+  pickerMonth++;
+  if (pickerMonth > 11) {
+    pickerMonth = 0;
+    pickerYear++;
+  }
+  renderDatePicker();
+});
+
+document.getElementById("pickerCancel").addEventListener("click", closeDatePicker);
+
+document.getElementById("pickerConfirm").addEventListener("click", () => {
+  editSelectedDate = pickerSelectedDate;
+
+  document.getElementById("editDateButton").textContent =
+    formatPickerDate(editSelectedDate);
+
+  closeDatePicker();
+});
+
+document.getElementById("datePickerOverlay").addEventListener("click", event => {
+  if (event.target.id === "datePickerOverlay") {
+    closeDatePicker();
+  }
+});
 function closeEditor() {
   document.getElementById("editOverlay").classList.remove("show");
   editingKey = null;
@@ -1028,7 +1293,7 @@ document.getElementById("editOverlay").addEventListener("click", event => {
 
 document.getElementById("editSave").addEventListener("click", () => {
   if (!editingKey) return;
-  const actualDate = document.getElementById("editDate").value;
+ const actualDate = editSelectedDate;
   const actualTime = document.getElementById("editTime").value;
   if (!actualDate || !actualTime) {
     alert("日付と時刻を入力してください。");
