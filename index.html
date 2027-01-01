@@ -225,25 +225,21 @@ text-align: right;
 }
 
 /* 朝と夜のアイコン */
+/* 朝と夜のアイコン */
 .event-icon {
-  width: 19px;
-  height: 19px;
-  min-width: 19px;
+  width: 23px;
+  height: 23px;
+  min-width: 23px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 9px;
+  font-weight: 600;
   line-height: 1;
   flex-shrink: 0;
-}
-.event-icon.sun {
-  background: #FFF0B8;
-  color: #D94B4B;
-}
-.event-icon.moon {
-  background: #4776C5;
-  color: #FFF0B8;
+  background: #FFFFFF;
+  color: #30323A;
 }
 .event-name {
   min-width: 0;
@@ -708,10 +704,10 @@ sameTimeCounts[time] = sameTimeIndex + 1;
 const minute = Number(time.slice(3, 5));
 event.style.top = `${(minute / 60) * 42 + sameTimeIndex * 18}px`;
 
-    // 朝は太陽、夜は月
-    const icon = document.createElement("span");
-    icon.className = `event-icon ${item.medicine.period === "am" ? "sun" : "moon"}`;
-    icon.textContent = item.medicine.period === "am" ? "✺" : "🌙";
+// 朝と夜の表示
+const icon = document.createElement("span");
+icon.className = "event-icon";
+icon.textContent = item.medicine.period === "am" ? "朝" : "夜";
 
     // 薬名
     const name = document.createElement("span");
