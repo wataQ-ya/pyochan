@@ -90,6 +90,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 }
 
 /* 1時間の高さを固定 */
+/* 1時間の高さを固定 */
 .hour-row {
   display: flex;
   width: 100%;
@@ -98,17 +99,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   align-items: stretch;
 }
 
-
-/* 日付 */
-.day-date {
-  color: #626879;
-  font-size: 11px;
-  font-weight: 700;
-  padding-top: 4px;
-  white-space: nowrap;
-}
-
-/* 時刻 */
+/* 時刻ラベル */
 .hour-label {
   display: flex;
   align-items: flex-start;
@@ -116,7 +107,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   flex: 0 0 auto;
   width: max-content;
   height: 42px;
-  padding: 4px 4px 0 0;
+  padding: 4px 2px 0 0;
   color: var(--muted);
   font-size: 10px;
   font-weight: 500;
@@ -124,6 +115,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   white-space: nowrap;
 }
 
+/* 罫線の部分 */
 .hour-content {
   position: relative;
   flex: 1;
