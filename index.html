@@ -913,13 +913,9 @@ row.appendChild(content);
 
   updateCurrentTimeLine();
 
-  if (centerOnCurrentTime) {
-    requestAnimationFrame(() => {
-      const now = new Date();
-      scrollTimelineToDate(localDateString(now), now.getHours(), false);
-      updateCurrentTimeLine();
-    });
-  }
+ if (centerOnCurrentTime) {
+  requestAnimationFrame(centerTimelineOnCurrentTime);
+}
 }
 
 function scrollTimelineToDate(dateKey, hour = 0, smooth = true) {
@@ -1138,7 +1134,16 @@ function checkDateChange() {
 
 setInterval(checkDateChange, 15000);
 setInterval(updateCurrentTimeLine, 30000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    requestAnimationFrame(centerTimelineOnCurrentTime);
+  }
+});
 
+window.addEventListener("pageshow", () => {
+  requestAnimationFrame(centerTimelineOnCurrentTime);
+});
+  
 renderTimeline(true);
 updateButtons();
 saveRecords();
