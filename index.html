@@ -711,7 +711,7 @@ event.style.top = `${(minute / 60) * 42 + sameTimeIndex * 18}px`;
     // 朝は太陽、夜は月
     const icon = document.createElement("span");
     icon.className = `event-icon ${item.medicine.period === "am" ? "sun" : "moon"}`;
-    icon.textContent = item.medicine.period === "am" ? "☀️" : "🌙";
+    icon.textContent = item.medicine.period === "am" ? "✺" : "🌙";
 
     // 薬名
     const name = document.createElement("span");
