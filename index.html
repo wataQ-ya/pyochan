@@ -115,7 +115,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   gap: 4px;
   width: max-content;
   height: 42px;
-  padding: 4px 5px 0 0;
+  padding: 4px 3px 0 0;
   color: var(--muted);
   font-size: 10px;
   font-weight: 500;
@@ -123,12 +123,10 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   white-space: nowrap;
 }
 
-/* 罫線 */
 .hour-content {
   position: relative;
   min-width: 0;
   height: 42px;
-  box-sizing: border-box;
   border-bottom: 1px solid #F0F0F4;
 }
 
@@ -139,7 +137,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   white-space: nowrap;
 }
 
-  .hour-time {
+.hour-time {
   color: #626879;
   font-size: 10px;
   font-weight: 600;
@@ -809,9 +807,16 @@ function updateCurrentTimeLine() {
     return;
   }
 
-  const top = row.offsetTop + row.offsetHeight * (minute / 60);
-  line.style.top = `${top}px`;
-  line.style.display = "block";
+  const content = row.querySelector(".hour-content");
+
+const top = row.offsetTop + row.offsetHeight * (minute / 60);
+const left = content.getBoundingClientRect().left
+  - timeline.getBoundingClientRect().left
+  + timeline.scrollLeft;
+
+line.style.top = `${top}px`;
+line.style.left = `${left}px`;
+line.style.display = "block";
 }
 
 function renderTimeline(centerOnCurrentTime = false) {
@@ -835,27 +840,24 @@ function renderTimeline(centerOnCurrentTime = false) {
       row.dataset.date = dateKey;
       row.dataset.hour = hour;
 
-      const dateLabel = document.createElement("div");
-      dateLabel.className = "day-date";
-
-      if (hour === 0) {
-        dateLabel.textContent =
-          `${date.getMonth() + 1}月${date.getDate()}日（${["日","月","火","水","木","金","土"][date.getDay()]}）`;
-      }
-
-  const label = document.createElement("div");
+      const label = document.createElement("div");
 label.className = "hour-label";
 
-const timeLabel = document.createElement("span");
-
 if (hour === 0) {
-  timeLabel.textContent =
-    `${date.getMonth() + 1}月${date.getDate()}日（${["日","月","火","水","木","金","土"][date.getDay()]}）　0:00`;
-} else {
-  timeLabel.textContent = hour + ":00";
-}
+  const dateText = document.createElement("span");
+  dateText.className = "hour-date";
+  dateText.textContent =
+    `${date.getMonth() + 1}月${date.getDate()}日（${["日","月","火","水","木","金","土"][date.getDay()]}）`;
 
-label.appendChild(timeLabel);
+  const timeText = document.createElement("span");
+  timeText.className = "hour-time";
+  timeText.textContent = "0:00";
+
+  label.appendChild(dateText);
+  label.appendChild(timeText);
+} else {
+  label.textContent = `${hour}:00`;
+}
 
 const content = document.createElement("div");
 content.className = "hour-content";
