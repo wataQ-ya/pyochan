@@ -121,9 +121,17 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   flex: 1;
   min-width: 0;
   height: 42px;
-  border-bottom: 1px solid #F0F0F4;
+  border-bottom: none;
 }
-
+.hour-content::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 1px;
+  background: #F0F0F4;
+}
 .hour-date {
   color: #626879;
   font-size: 9px;
