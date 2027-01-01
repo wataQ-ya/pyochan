@@ -91,13 +91,13 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 
 /* 1時間の高さを固定 */
 .hour-row {
-  display:grid;
-  grid-template-columns:max-content minmax(0,1fr);
-  height:42px;
-  min-height:42px;
-  align-items:stretch;
-  border-bottom:none;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  height: 42px;
+  min-height: 42px;
+  align-items: stretch;
 }
+
 
 /* 日付 */
 .day-date {
@@ -110,13 +110,17 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 
 /* 時刻 */
 .hour-label {
-  color:var(--muted);
-  font-size:10px;
-  font-weight:500;
-  padding-top:4px;
-  font-variant-numeric:tabular-nums;
-  white-space:nowrap;
-  width:max-content;
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  width: max-content;
+  height: 42px;
+  padding: 4px 5px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 /* 罫線 */
@@ -131,10 +135,25 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   border-bottom: 1px solid #F0F0F4;
 }
 
+
+.hour-date {
+  color: #626879;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+  .hour-time {
+  color: #626879;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
 /* 現在時刻のライン */
 .current-time-line {
   position: absolute;
-  left: 82px;
+  left: 0;
   right: 0;
   height: 2px;
   background: #E65C64;
@@ -142,6 +161,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   pointer-events: none;
   display: none;
 }
+
 .current-time-line::before {
   content: "";
   position: absolute;
