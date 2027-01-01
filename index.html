@@ -831,7 +831,32 @@ line.style.top = `${top}px`;
 line.style.left = `${left}px`;
 line.style.display = "block";
 }
+function centerTimelineOnCurrentTime() {
+  const timeline = document.getElementById("timeline");
+  const now = new Date();
+  const dateKey = localDateString(now);
+  const hour = now.getHours();
+  const minute = now.getMinutes();
 
+  const row = Array.from(timeline.querySelectorAll(".hour-row"))
+    .find(el => el.dataset.date === dateKey &&
+      Number(el.dataset.hour) === hour);
+
+  if (!row) return;
+
+  const currentPosition =
+    row.getBoundingClientRect().top -
+    timeline.getBoundingClientRect().top +
+    timeline.scrollTop +
+    row.offsetHeight * (minute / 60);
+
+  timeline.scrollTop = Math.max(
+    0,
+    currentPosition - timeline.clientHeight / 2
+  );
+
+  updateCurrentTimeLine();
+}
 function renderTimeline(centerOnCurrentTime = false) {
   const timeline = document.getElementById("timeline");
   const line = document.getElementById("currentTimeLine");
