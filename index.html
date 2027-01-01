@@ -107,12 +107,14 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
   flex: 0 0 auto;
   width: max-content;
   height: 42px;
-  padding: 4px 2px 0 0;
+  padding: 4px 6px 0 0;
   color: var(--muted);
   font-size: 10px;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  justify-content: flex-end;
+text-align: right;
 }
 
 /* 罫線の部分 */
@@ -859,6 +861,8 @@ if (hour === 0) {
   label.appendChild(timeText);
 } else {
   label.textContent = `${hour}:00`;
+  label.style.width = "32px";
+  label.style.justifyContent = "flex-end";
 }
 
 const content = document.createElement("div");
