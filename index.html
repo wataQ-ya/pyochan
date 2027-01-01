@@ -730,32 +730,31 @@ vertical-align: middle;
   font-weight: 700;
 }
 
-.time-picker-column {
+.time-picker-display {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 12px;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  font-size: 25px;
+  font-weight: 700;
 }
 
-.time-picker-column div {
-  width: 65px;
-  padding: 12px 0;
+.time-picker-display input {
+  width: 75px;
+  height: 58px;
+  padding: 0;
+  border: none;
   border-radius: 13px;
   background: #ECEEF5;
   color: #30323A;
   text-align: center;
+  font-family: inherit;
   font-size: 25px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-}
-
-.time-picker-column button {
-  width: 65px;
-  height: 36px;
-  border: none;
-  border-radius: 10px;
-  background: #ECEEF5;
-  color: #626879;
-  font-size: 15px;
+  outline: none;
+  box-sizing: border-box;
 }
 
 .time-picker-actions {
@@ -893,11 +892,26 @@ vertical-align: middle;
     <h3 class="time-picker-title">時刻を選択</h3>
 
     <div class="time-picker-display">
-      <div class="time-picker-column">
-        <button type="button" id="hourUp">▲</button>
-        <div id="pickerHour">09</div>
-        <button type="button" id="hourDown">▼</button>
-      </div>
+  <input
+    type="text"
+    id="pickerHour"
+    inputmode="numeric"
+    maxlength="2"
+    value="09"
+    aria-label="時"
+  >
+
+  <span>：</span>
+
+  <input
+    type="text"
+    id="pickerMinute"
+    inputmode="numeric"
+    maxlength="2"
+    value="00"
+    aria-label="分"
+  >
+</div>
 
       <span>：</span>
 
@@ -1323,10 +1337,10 @@ function formatPickerDate(dateKey) {
 }
 
 function renderTimePicker() {
-  document.getElementById("pickerHour").textContent =
+  document.getElementById("pickerHour").value =
     String(pickerHourValue).padStart(2, "0");
 
-  document.getElementById("pickerMinute").textContent =
+  document.getElementById("pickerMinute").value =
     String(pickerMinuteValue).padStart(2, "0");
 }
 
@@ -1347,41 +1361,38 @@ function closeTimePicker() {
 
 document.getElementById("editTimeButton").addEventListener("click", openTimePicker);
 
-document.getElementById("hourUp").addEventListener("click", () => {
-  pickerHourValue = (pickerHourValue + 1) % 24;
-  renderTimePicker();
+document.getElementById("pickerHour").addEventListener("input", event => {
+  event.target.value = event.target.value.replace(/\D/g, "").slice(0, 2);
 });
 
-document.getElementById("hourDown").addEventListener("click", () => {
-  pickerHourValue = (pickerHourValue + 23) % 24;
-  renderTimePicker();
-});
-
-document.getElementById("minuteUp").addEventListener("click", () => {
-  pickerMinuteValue = (pickerMinuteValue + 1) % 60;
-  renderTimePicker();
-});
-
-document.getElementById("minuteDown").addEventListener("click", () => {
-  pickerMinuteValue = (pickerMinuteValue + 59) % 60;
-  renderTimePicker();
+document.getElementById("pickerMinute").addEventListener("input", event => {
+  event.target.value = event.target.value.replace(/\D/g, "").slice(0, 2);
 });
 
 document.getElementById("timePickerCancel").addEventListener("click", closeTimePicker);
 
 document.getElementById("timePickerConfirm").addEventListener("click", () => {
-  editSelectedTime = formatPickerTime();
+  const hour = document.getElementById("pickerHour").value;
+  const minute = document.getElementById("pickerMinute").value;
+
+  if (
+    hour === "" ||
+    minute === "" ||
+    Number(hour) > 23 ||
+    Number(minute) > 59
+  ) {
+    alert("正しい時刻を入力してください。");
+    return;
+  }
+
+  editSelectedTime =
+    String(Number(hour)).padStart(2, "0") + ":" +
+    String(Number(minute)).padStart(2, "0");
 
   document.getElementById("editTimeButton").textContent =
     editSelectedTime;
 
   closeTimePicker();
-});
-
-document.getElementById("timePickerOverlay").addEventListener("click", event => {
-  if (event.target.id === "timePickerOverlay") {
-    closeTimePicker();
-  }
 });
 
 let pickerYear = new Date().getFullYear();
