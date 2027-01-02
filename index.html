@@ -1491,7 +1491,11 @@ function updateCurrentTimeLine() {
   }
 
   const content = row.querySelector(".hour-content");
-  const top = row.offsetTop + row.offsetHeight * (minute / 60);
+ const top =
+  row.getBoundingClientRect().top -
+  timeline.getBoundingClientRect().top +
+  timeline.scrollTop +
+  row.offsetHeight * (minute / 60);
   const left = content.getBoundingClientRect().left
     - timeline.getBoundingClientRect().left
     + timeline.scrollLeft;
