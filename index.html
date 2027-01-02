@@ -1041,6 +1041,7 @@ button { font: inherit; -webkit-tap-highlight-color: transparent; }
 const STORAGE_KEY = "piyoMedicineRecords_v1";
 const CUSTOM_MEDICINES_KEY = "piyoCustomMedicines_v1";
 const VISIBLE_MEDICINES_KEY = "piyoVisibleMedicines_v1";
+const DELETED_MEDICINES_KEY = "piyoDeletedMedicines_v1";
 
 const builtInMedicines = [
   { id: "am_l", name: "ラプロス", period: "am", type: "lapro" },
@@ -1160,7 +1161,28 @@ if (!visibleMedicineIds) {
 function saveVisibleMedicines() {
   localStorage.setItem(VISIBLE_MEDICINES_KEY, JSON.stringify([...visibleMedicineIds]));
 }
+let deletedMedicineIds = new Set();
 
+try {
+  const savedDeletedIds = JSON.parse(
+    localStorage.getItem(DELETED_MEDICINES_KEY)
+  );
+
+  if (Array.isArray(savedDeletedIds)) {
+    deletedMedicineIds = new Set(
+      savedDeletedIds.filter(id => typeof id === "string")
+    );
+  }
+} catch (e) {
+  deletedMedicineIds = new Set();
+}
+
+function saveDeletedMedicines() {
+  localStorage.setItem(
+    DELETED_MEDICINES_KEY,
+    JSON.stringify([...deletedMedicineIds])
+  );
+}
 let records = {};
 try {
   records = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
@@ -1267,7 +1289,11 @@ function renderMedicineButtons() {
     label.textContent = period === "am" ? "朝" : "夜";
     group.appendChild(label);
 
-    medicines.filter(m => m.period === period && visibleMedicineIds.has(m.id)).forEach(medicine => {
+   medicines.filter(m =>
+  m.period === period &&
+  visibleMedicineIds.has(m.id) &&
+  !deletedMedicineIds.has(m.id)
+).forEach(medicine => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = `med-button ${medicine.type}`;
@@ -1815,20 +1841,27 @@ function renderCustomMedicineList() {
   const list = document.getElementById("customMedicineList");
   list.innerHTML = "";
 
-  // 朝・夜に分かれている薬も、設定画面では薬名ごとにまとめて表示する
+  // 薬名ごとに朝・夜をまとめる
   const grouped = new Map();
+
   medicines.forEach(medicine => {
+    if (deletedMedicineIds.has(medicine.id)) return;
+
     if (!grouped.has(medicine.name)) {
-      grouped.set(medicine.name, { name: medicine.name, ids: [], customId: null });
+      grouped.set(medicine.name, {
+        name: medicine.name,
+        ids: [],
+        periods: []
+      });
     }
+
     const group = grouped.get(medicine.name);
     group.ids.push(medicine.id);
-    if (medicine.type === "custom") {
-      group.customId = medicine.id.replace(/_(am|pm)$/, "");
-    }
+    group.periods.push(medicine.period);
   });
 
   const allItems = [...grouped.values()];
+
   if (allItems.length === 0) {
     list.textContent = "登録済みの薬はありません";
     return;
@@ -1840,13 +1873,24 @@ function renderCustomMedicineList() {
 
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
-    checkbox.checked = medicine.ids.some(id => visibleMedicineIds.has(id));
+    checkbox.checked = medicine.ids.some(
+      id => visibleMedicineIds.has(id)
+    );
     checkbox.className = "registered-medicine-checkbox";
-    checkbox.setAttribute("aria-label", `${medicine.name}のボタンを表示`);
+    checkbox.setAttribute(
+      "aria-label",
+      `${medicine.name}のボタンを表示`
+    );
 
     const name = document.createElement("span");
     name.className = "registered-medicine-name";
-    name.textContent = medicine.name;
+
+    const periods = [];
+    if (medicine.periods.includes("am")) periods.push("朝");
+    if (medicine.periods.includes("pm")) periods.push("夜");
+
+    name.textContent =
+      `${medicine.name}（${periods.join("・")}）`;
 
     item.appendChild(checkbox);
     item.appendChild(name);
@@ -1859,29 +1903,39 @@ function renderCustomMedicineList() {
           visibleMedicineIds.delete(id);
         }
       });
+
       saveVisibleMedicines();
       renderMedicineButtons();
     });
 
-    // ユーザーが追加した薬は削除できる。標準のラプロス・活性炭は非表示切替のみ。
-    if (medicine.customId) {
-      const deleteButton = document.createElement("button");
-      deleteButton.type = "button";
-      deleteButton.className = "registered-medicine-delete";
-      deleteButton.textContent = "×";
-      deleteButton.setAttribute("aria-label", `${medicine.name}を削除`);
-      deleteButton.addEventListener("click", () => {
-        if (!window.confirm(`「${medicine.name}」を登録から削除しますか？`)) return;
-        customMedicines = customMedicines.filter(m => m.id !== medicine.customId);
-        medicine.ids.forEach(id => visibleMedicineIds.delete(id));
-        saveVisibleMedicines();
-        saveCustomMedicines();
-        renderMedicineButtons();
-        renderCustomMedicineList();
-      });
-      item.appendChild(deleteButton);
-    }
+    // すべての薬に削除ボタンを付ける
+    const deleteButton = document.createElement("button");
+    deleteButton.type = "button";
+    deleteButton.className = "registered-medicine-delete";
+    deleteButton.textContent = "×";
+    deleteButton.setAttribute(
+      "aria-label",
+      `${medicine.name}を削除`
+    );
 
+    deleteButton.addEventListener("click", () => {
+      if (!window.confirm(
+        `「${medicine.name}」を登録から削除しますか？`
+      )) return;
+
+      medicine.ids.forEach(id => {
+        deletedMedicineIds.add(id);
+        visibleMedicineIds.delete(id);
+      });
+
+      saveDeletedMedicines();
+      saveVisibleMedicines();
+
+      renderMedicineButtons();
+      renderCustomMedicineList();
+    });
+
+    item.appendChild(deleteButton);
     list.appendChild(item);
   });
 }
