@@ -1490,20 +1490,14 @@ function updateCurrentTimeLine() {
   }
 
   const content = row.querySelector(".hour-content");
- const top =
-  row.getBoundingClientRect().top -
-  timeline.getBoundingClientRect().top +
-  timeline.scrollTop +
-  row.offsetHeight * (minute / 60);
-  const left = content.getBoundingClientRect().left
-    - timeline.getBoundingClientRect().left
-    + timeline.scrollLeft;
+
+  const top = row.offsetTop + row.offsetHeight * (minute / 60);
+  const left = content.offsetLeft;
 
   line.style.top = `${top}px`;
   line.style.left = `${left}px`;
   line.style.display = "block";
 }
-
 function centerTimelineOnCurrentTime() {
   const timeline = document.getElementById("timeline");
   const now = new Date();
@@ -1513,15 +1507,17 @@ function centerTimelineOnCurrentTime() {
 
   const row = Array.from(timeline.querySelectorAll(".hour-row"))
     .find(el => el.dataset.date === dateKey && Number(el.dataset.hour) === hour);
+
   if (!row) return;
 
   const currentPosition =
-    row.getBoundingClientRect().top -
-    timeline.getBoundingClientRect().top +
-    timeline.scrollTop +
-    row.offsetHeight * (minute / 60);
+    row.offsetTop + row.offsetHeight * (minute / 60);
 
-  timeline.scrollTop = Math.max(0, currentPosition - timeline.clientHeight / 2);
+  timeline.scrollTop = Math.max(
+    0,
+    currentPosition - timeline.clientHeight / 2
+  );
+
   updateCurrentTimeLine();
 }
 
